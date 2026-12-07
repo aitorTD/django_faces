@@ -1,9 +1,13 @@
+import os
+import sys
+
 import boto3
 
-session = boto3.Session(region_name='us-west-2')
+# Uso: python recognition-test.py ruta/a/la/imagen.jpg
+session = boto3.Session(region_name=os.environ.get('AWS_REGION', 'us-west-2'))
 rekognition = session.client('rekognition')
 
-with open('./media/pics/Me_2.JPG', 'rb') as image_file:
+with open(sys.argv[1], 'rb') as image_file:
     image = image_file.read()
 
 response = rekognition.detect_faces(Image = {'Bytes': image}, Attributes = ['ALL'])
