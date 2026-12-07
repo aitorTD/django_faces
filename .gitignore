@@ -1,20 +1,24 @@
-# General
-# *.log
-# *.pdf
-# *.png
-
-# IDE
-.idea/ # PyCharm settings
-.vscode/ # VSCode settings
+# Entorno virtual de Python
+.venv/
+venv/
+env/
+bin/
+lib/
+include/
+pyvenv.cfg
 
 # Python
+__pycache__/
 *.pyc
-env/
-venv/
 
-# Databases
+# Variables de entorno (claves)
+.env
+
+# Datos locales de Django
 *.sqlite3
+media/
 
-# JavaScript
-node_modules/
-build/ # Webpack build output
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/

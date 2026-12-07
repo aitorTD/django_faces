@@ -16,17 +16,33 @@ import os # ADDED BY ME
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Carga las variables del archivo .env de la raíz del repositorio, si existe
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR.parent / '.env')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f-bq)$y8zw9v-l!3hya-x05+(!8b9x_3p!sjt_vfv%)-rgdqyp'
+# La clave se lee del entorno (ver .env.example). Si no está definida y
+# DEBUG está activo, se genera una temporal para desarrollo local.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('Define DJANGO_SECRET_KEY para ejecutar con DEBUG desactivado.')
+    from django.core.management.utils import get_random_secret_key
+    SECRET_KEY = get_random_secret_key()
+
+# Región de AWS Rekognition. Las credenciales las toma boto3 del entorno
+# (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY) o de ~/.aws/credentials.
+AWS_REGION = os.environ.get('AWS_REGION', 'us-west-2')
 # SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
