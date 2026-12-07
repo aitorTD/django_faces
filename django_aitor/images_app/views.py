@@ -4,6 +4,8 @@ from .models import Images
 from django.http import JsonResponse
 from django.http import HttpResponse
 import boto3
+from botocore.exceptions import BotoCoreError, ClientError
+from django.conf import settings
 import json
 from django.middleware.csrf import get_token
 from PIL import Image, ImageFilter
@@ -42,13 +44,17 @@ def pic(request, id):
 
 def aws(request, id):
     pic = Images.objects.get(id = id)
-    session = boto3.Session(region_name='us-west-2')
+    session = boto3.Session(region_name=settings.AWS_REGION)
     rekognition = session.client('rekognition')
 
     # Cargar imagen
-    with open('.' + pic.file.url, 'rb') as image_file:
+    with open(pic.file.path, 'rb') as image_file:
         image = image_file.read()
-    response = rekognition.detect_faces(Image = { 'Bytes': image }, Attributes = [ 'ALL' ])
+    try:
+        response = rekognition.detect_faces(Image = { 'Bytes': image }, Attributes = [ 'ALL' ])
+    except (BotoCoreError, ClientError) as error:
+        # Sin credenciales válidas de AWS no hay detección: se avisa en vez de dar un error 500
+        return JsonResponse({'error': f'AWS Rekognition no disponible: {error}'}, status = 503)
     filtered_faces = filter(lambda face: face["AgeRange"]["Low"] < 18, response['FaceDetails'])
     filtered_faces = list(map(lambda face: face['BoundingBox'], filtered_faces))
     return JsonResponse(filtered_faces, safe = False)
